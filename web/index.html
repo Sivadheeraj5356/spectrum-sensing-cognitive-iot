@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spectrum Sensing and Cognitive IoT Network</title>
+<meta name="description" content="How IoT nodes detect whether a licensed radio band is free, and why cooperating nodes detect far more reliably. Interactive walkthrough with the full simulation results.">
+<link rel="stylesheet" href="styles.css">
+</head><body>
+<nav><div class="wrap"><b>Spectrum Sensing &middot; Cognitive IoT</b>
+<div class="links"><a href="#how">How it works</a><a href="#explore">Explore</a><a href="#results">Results</a><a href="#details">Project details</a><a href="globe/">Globe</a></div>
+<a class="btn" href="https://github.com/Sivadheeraj5356/spectrum-sensing-cognitive-iot">Source on GitHub</a></div></nav>
+
+<header class="hero"><div class="wrap">
+<div class="eyebrow">Cooperative energy detection</div>
+<h1>Can an IoT device use this band right now?</h1>
+<p class="lead">Licensed radio bands sit idle much of the time. A cognitive IoT node can borrow one, but only if it can tell, in a fraction of a second and through noise, that the owner is not transmitting. This project simulates that decision and shows how several nodes voting together make it reliable.</p>
+<div class="cta"><a class="btn pri" href="#how">See how it works</a><a class="btn" href="#explore">Try the detector</a></div>
+<div class="stage"><canvas id="hero" height="300"></canvas></div>
+<div class="stats">
+<div class="stat"><b>0.80</b><span>Detection probability, 1 node, &minus;10 dB</span></div>
+<div class="stat"><b>0.995</b><span>Same SNR, 3 cooperating nodes</span></div>
+<div class="stat"><b>1.00</b><span>Same SNR, 5 cooperating nodes</span></div>
+<div class="stat"><b>2,000</b><span>Monte Carlo trials per SNR point</span></div>
+</div></div></header>
+
+<section id="how"><div class="wrap">
+<div class="eyebrow">How it works</div>
+<h2>From raw samples to one shared decision</h2>
+<p class="lead">Five steps. Scroll through them and watch the stage on the right.</p>
+<div class="how">
+<div class="steps">
+<div class="step on" data-s="0"><div class="num">01 &mdash; The problem</div><h3>A primary user owns the band</h3><p>The licensed user transmits in bursts. An IoT device may only transmit when the band is idle. Two mistakes are possible: miss an active owner and cause interference, or see an owner that is not there and waste free spectrum.</p></div>
+<div class="step" data-s="1"><div class="num">02 &mdash; The measurement</div><h3>Listen for N = 1000 samples</h3><p>The node receives a stream of samples y[n]. If the owner is absent, it hears only noise. If present, it hears a BPSK signal buried in noise.</p><span class="eq">H0: y[n] = w[n]<br>H1: y[n] = s[n] + w[n]</span><p>At low SNR, the two traces look almost identical by eye.</p></div>
+<div class="step" data-s="2"><div class="num">03 &mdash; The statistic</div><h3>Average the energy</h3><p>The detector squares each sample and averages. It needs no knowledge of the primary signal, only how much power arrived. With more samples the average settles, and the two cases pull apart.</p><span class="eq">T = (1/N) &middot; &Sigma; |y[n]|&sup2;</span></div>
+<div class="step" data-s="3"><div class="num">04 &mdash; The threshold</div><h3>Fix the false-alarm rate, then read the detection rate</h3><p>For large N, T is approximately Gaussian under both hypotheses. The threshold is placed so the noise-only curve exceeds it only 10% of the time. The part of the signal-present curve beyond it is the detection probability.</p><span class="eq">decide H1 if T &gt; &gamma;<br>P<sub>fa</sub> = 0.1</span></div>
+<div class="step" data-s="4"><div class="num">05 &mdash; Cooperation</div><h3>Let the nodes vote with an OR rule</h3><p>Each node sends one bit to a fusion center. The band is declared busy if any node says busy. One node misses the owner 20% of the time at &minus;10 dB. Five independent nodes all miss it almost never. The price is more false alarms.</p><span class="eq">P<sub>d</sub> = 1 &minus; (1 &minus; p<sub>d</sub>)<sup>K</sup><br>P<sub>fa</sub> = 1 &minus; (1 &minus; p<sub>fa</sub>)<sup>K</sup></span></div>
+</div>
+<div class="sticky"><div class="stage"><canvas id="scene" height="430"></canvas><div class="cap"><span id="capL">Step 1</span><span id="capR"></span></div></div></div>
+</div></div></section>
+
+<section id="explore"><div class="wrap">
+<div class="eyebrow">Explore</div>
+<h2>Move the SNR, add nodes</h2>
+<p class="lead">The curves are the Gaussian theory from the project. The readout shows theory next to the Monte Carlo result for the same setting.</p>
+<div class="explore">
+<div class="stage"><canvas id="dist" height="360"></canvas><div class="cap"><span>Distribution of T / &sigma;&sup2;</span><span id="distR"></span></div></div>
+<div class="ctl">
+<label>Signal-to-noise ratio <em id="snrV">&minus;10 dB</em></label>
+<input id="snr" type="range" min="-20" max="5" step="1" value="-10" aria-label="SNR in dB">
+<label>Cooperating nodes</label>
+<div class="seg" id="seg"><button data-k="1">1</button><button data-k="3">3</button><button data-k="5">5</button></div>
+<div class="meter">
+<div class="row"><span>Detection probability P<sub>d</sub></span><b id="pdV">0.81</b></div><div class="bar"><i id="pdB"></i></div>
+<div class="row"><span>Simulated (2,000 trials)</span><b id="pdS">0.80</b></div><div class="bar alt"><i id="pdSB"></i></div>
+<div class="row"><span>False alarm P<sub>fa</sub></span><b id="pfV">0.10</b></div><div class="bar alt"><i id="pfB"></i></div>
+</div>
+<p class="note" id="exNote"></p>
+</div></div></div></section>
+
+<section id="results"><div class="wrap">
+<div class="eyebrow">Results</div>
+<h2>Simulation matches theory, cooperation pays off</h2>
+<p class="lead">Seed 42, 2,000 trials per point, SNR from &minus;20 to +5 dB in 1 dB steps, P<sub>fa</sub> target 0.1 per node.</p>
+<div class="charts">
+<div class="card"><h3>Detection probability vs SNR</h3><p>Lines are theory. Dots are simulation.</p><svg id="c1" viewBox="0 0 520 340"></svg><div class="legend" id="lg1"></div></div>
+<div class="card"><h3>ROC at &minus;10 dB</h3><p>Detection probability against false-alarm probability.</p><svg id="c2" viewBox="0 0 520 340"></svg><div class="legend" id="lg2"></div></div>
+</div>
+<table><thead><tr><th>Nodes (OR rule)</th><th>P<sub>d</sub> simulated</th><th>P<sub>d</sub> theory</th><th>P<sub>fa</sub> simulated</th><th>P<sub>fa</sub> theory</th></tr></thead>
+<tbody id="tb"></tbody></table>
+<p class="note">Detection probability at &minus;10 dB. Simulated and theoretical false-alarm rates for the OR rule are within about one percentage point of each other.</p>
+</div></section>
+
+<section id="details"><div class="wrap">
+<div class="eyebrow">Project details</div>
+<h2>Everything in the project</h2>
+<div class="grid2">
+<div class="item"><h3>Problem</h3><p>IoT deployments are growing and the unlicensed bands they use are congested. Licensed users leave their bands idle much of the time. Cognitive radio lets IoT devices (secondary users) use a licensed band opportunistically, but only if they can reliably detect whether the primary user is active.</p></div>
+<div class="item"><h3>Objective</h3><p>Design and evaluate an energy detector for secondary IoT nodes, and show how cooperative sensing among several nodes improves detection reliability.</p></div>
+<div class="item"><h3>System model</h3><p>Binary hypothesis test on N = 1000 samples. H0: primary absent, y[n] = w[n]. H1: primary present, y[n] = s[n] + w[n]. s[n] is BPSK (+1/&minus;1 random symbols), w[n] is AWGN. SNR is swept from &minus;20 to +5 dB.</p></div>
+<div class="item"><h3>Algorithm</h3><ul><li>Test statistic T = (1/N) &Sigma; |y[n]|&sup2;</li><li>Threshold set from the noise-only distribution for P<sub>fa</sub> = 0.1</li><li>Gaussian approximation for large N gives the theoretical P<sub>d</sub> curve</li><li>Cooperative sensing: K = 1, 3, 5 nodes, 1-bit reports, OR fusion</li></ul></div>
+<div class="item"><h3>Method and stack</h3><p>Python with numpy for the signal model and vectorized Monte Carlo, scipy for Gaussian tail functions, matplotlib for plots, pytest for tests. Seed 42 for reproducibility. No external toolboxes.</p></div>
+<div class="item"><h3>Verification</h3><p>A 10-test pytest suite covers the detector, the theory formulas, the theory-versus-simulation agreement and the OR rule. The simulated curve tracks the closed form across the full SNR sweep, which validates the model.</p></div>
+</div>
+<div class="grid2">
+<div class="item"><h3>Limitations</h3><ul><li>Energy detection degrades at very low SNR and hits the SNR wall under noise-power uncertainty</li><li>It cannot tell the primary signal from other interference</li><li>The baseline is AWGN only, with no fading or shadowing</li><li>The OR rule raises false alarms as nodes are added (0.10, 0.27, 0.40 for 1, 3, 5 nodes)</li><li>It is the simple baseline of the referenced paper and does not reproduce its enhanced-KLD method</li></ul></div>
+<div class="item"><h3>Future work</h3><ul><li>Rayleigh fading and shadowing</li><li>AND and majority fusion rules</li><li>Noise-uncertainty model</li><li>ML-based detector</li><li>SNR-weighted fusion</li></ul></div>
+</div>
+<div class="item" style="margin-top:36px"><h3>Repository layout and reproduction</h3>
+<pre><span class="c"># detector as an importable package</span>
+src/spectrum_sensing/
+  signals.py       BPSK + AWGN signal model
+  detector.py      energy statistic, threshold, decision
+  theory.py        closed-form Gaussian-approximation Pd / Pfa
+  cooperative.py   OR fusion and its closed-form Pd / Pfa
+  simulation.py    vectorized Monte Carlo estimators
+scripts/run_simulation.py   writes plots and results.json
+tests/                      10 pytest tests
+
+pip install -r requirements.txt
+python scripts/run_simulation.py
+python -m pytest tests/ -q</pre></div>
+<div class="item" style="margin-top:36px"><h3>References</h3><ol class="refs">
+<li>Miah, Schukat, Barrett, Cespedes, Armada, "Enhanced spectrum sensing for AI-enabled cognitive radio IoT with noise uncertainty," ITU Journal on Future and Evolving Technologies, vol. 6, no. 1, March 2025. Main reference.</li>
+<li>Wu, Ng, Lam, "Energy-Efficient Cooperative Spectrum Sensing Using Machine Learning Algorithm," Sensors, 2022.</li>
+<li>Wu et al., "Distributed Sequential Detection for Cooperative Spectrum Sensing in Cognitive Internet of Things," Sensors, 2024.</li>
+<li>Dissanayake et al., "Uniform Planar Array Based Weighted Cooperative Spectrum Sensing for Cognitive Radio Networks," arXiv:2504.10034, 2025.</li></ol></div>
+</div></section>
+<footer><div class="wrap">Built by Siva Dheeraj Ethamsetti &middot; <a href="https://github.com/Sivadheeraj5356/spectrum-sensing-cognitive-iot">github.com/Sivadheeraj5356/spectrum-sensing-cognitive-iot</a></div></footer>
+<script src="data.js"></script><script src="app.js"></script>
+</body></html>

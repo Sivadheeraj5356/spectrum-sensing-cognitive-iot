@@ -29,6 +29,14 @@ Energy detection (non-coherent, no knowledge of the primary signal needed):
 - For large N, T is approximately Gaussian (central limit theorem), giving the
   theoretical Pd curve the simulation is validated against
 
+## Interactive walkthrough
+
+`web/` is a static site (no build step, no dependencies) that explains the project with
+animations: the detection problem, the received samples, the energy statistic, the
+threshold, and cooperative OR fusion, plus an SNR and node-count explorer and the full
+results. Its data comes straight from `results/results.json`. Open `web/index.html`
+locally, or serve it with `python -m http.server -d web`.
+
 ## Repository layout
 
 ```
@@ -41,6 +49,7 @@ src/spectrum_sensing/   the detector as an importable package
 scripts/run_simulation.py   runs everything, writes results/ (3 plots + results.json)
 tests/                  pytest suite (10 tests): detector, theory-vs-simulation, OR rule
 results/                generated plots and numbers
+web/                    interactive walkthrough site (static)
 docs/REPORT.md          full project report
 ```
 
