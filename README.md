@@ -99,3 +99,5 @@ an ML-based detector, SNR-weighted fusion.
    Cognitive Internet of Things," *Sensors*, 2024.
 4. Dissanayake et al., "Uniform Planar Array Based Weighted Cooperative Spectrum
    Sensing for Cognitive Radio Networks," arXiv:2504.10034, 2025.
+
+After changing the published simulation, run `python scripts/sync_dashboard.py` and `python -m pytest tests/test_web_results.py` to keep the offline dashboard in sync. Use `--outdir` on the simulation script for experimental runs that should leave the published results unchanged.
