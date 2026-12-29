@@ -80,3 +80,11 @@ footer{padding:48px 0;border-top:1px solid var(--line);color:var(--muted);font-s
 @media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
 
 nav .btn{white-space:nowrap}@media(max-width:600px){nav b{font-size:13px;white-space:nowrap}nav .btn{padding:6px 10px}.hero{padding-top:44px}.wrap{padding:0 20px}section{padding:64px 0}}
+
+.table-scroll{max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain}
+.table-scroll:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+@media(max-width:480px){
+ nav b{white-space:normal;line-height:1.25;min-width:0}
+ nav .wrap{gap:10px}
+ nav .btn{flex:none;font-size:12px}
+}

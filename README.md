@@ -1,13 +1,18 @@
-# Spectrum Sensing and Cognitive IoT Network
+# Spectrum Sensing and Cognitive IoT
 
-A Python simulation study of **cooperative energy-detection spectrum sensing** for
-cognitive radio IoT (CR-IoT) networks. B.Tech ECE project, IIIT Surat.
+Simulate cooperative spectrum sensing and compare detection behavior under controlled network conditions.
 
-IoT devices (secondary users) check whether a licensed band is idle before using it.
-Each node measures the received signal energy over N = 1000 samples and compares it
-with a threshold set for a false-alarm probability of 0.1. Several nodes (1, 3 and 5)
-send 1-bit decisions to a fusion center that applies the **OR rule**: the band is
-declared busy if any node says busy.
+[Launch interactive demo](https://spectrum-lab.sivadheeraj5356.workers.dev/) · [First steps](#first-steps) · [Contributing](#contributing)
+
+## First steps
+
+### Reproduce a simulation
+
+Install `requirements.txt` in a virtual environment and run `python scripts/run_simulation.py`. Record the seed, number of trials and signal assumptions.
+
+### Verify the output
+
+Run `python -m pytest tests -q`. Inspect the generated results alongside the [interactive walkthrough](web/).
 
 ## System model
 
@@ -101,3 +106,11 @@ an ML-based detector, SNR-weighted fusion.
    Sensing for Cognitive Radio Networks," arXiv:2504.10034, 2025.
 
 After changing the published simulation, run `python scripts/sync_dashboard.py` and `python -m pytest tests/test_web_results.py` to keep the offline dashboard in sync. Use `--outdir` on the simulation script for experimental runs that should leave the published results unchanged.
+
+## Publish the demo
+
+Use `npx wrangler deploy --keep-vars` from an authorized Cloudflare account. The [deployment configuration](wrangler.jsonc) limits the published files to the interactive demo.
+
+## Contributing
+
+Include a minimal reproduction, expected behavior and the checks you ran. Use synthetic inputs and remove credentials from examples. For changes to the workflow above, show the result before and after the change.
